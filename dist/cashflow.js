@@ -81,7 +81,8 @@ function cashFlowDataset() {
   (state.paymentRegister || []).forEach(payment => {
     const reference = String(payment.reference || '').trim();
     const team = teams.find(item => String(item.id || '').toLowerCase() === reference.toLowerCase());
-    const teamId = team?.id || purchaseTeam(reference);
+    const hotelStay = (state.hotelDaily || []).find(item => String(item.id || '') === reference);
+    const teamId = team?.id || purchaseTeam(reference) || hotelStay?.team || '';
     const row = teamId ? findStage(teamId, payment.date) : null;
     if (row) row.paid += Number(payment.amount || 0);
     else {
