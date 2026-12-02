@@ -100,6 +100,36 @@ function buildAlertCandidates(state, today, warningDays) {
     }
   }
 
+  const hotelRecords = Array.isArray(state.hotelDaily) ? state.hotelDaily : [];
+  for (const stay of hotelRecords) {
+    const employee = String(stay.employee || '').trim();
+    const checkIn = parseIsoDate(stay.checkIn);
+    const checkOut = parseIsoDate(stay.checkOut);
+    const status = String(stay.status || '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    if (!employee || !checkIn || !checkOut || checkIn > todayDate || checkOut <= todayDate || ['cancelada', 'cancelado', 'concluida', 'concluido'].includes(status)) continue;
+    const remainingDays = Math.floor((checkOut.getTime() - todayDate.getTime()) / DAY_MS);
+    if (remainingDays < 1 || remainingDays > warningDays) continue;
+    const nights = Math.max(1, Math.round((checkOut.getTime() - checkIn.getTime()) / DAY_MS));
+    const nightlyRate = Number(stay.nightlyRate || 0) || Number(stay.total || 0) / nights;
+    const teamId = String(stay.team || '—');
+    const team = teams.get(teamId) || {};
+    const alertKey = createHash('sha256').update(['hotel', String(stay.id || ''), employee.toLocaleLowerCase('pt-AO'), stay.checkIn, stay.checkOut, nightlyRate].join('\0')).digest('hex');
+    candidates.push({
+      alertKey,
+      type: 'hotel',
+      employee,
+      teamId,
+      teamMission: String(team.mission || ''),
+      destination: String(stay.destination || stay.hotel || ''),
+      hotel: String(stay.hotel || ''),
+      allowanceEnd: addDays(checkOut, -1).toISOString().slice(0, 10),
+      remainingDays,
+      nightlyRate,
+      plannedTotal: Number(stay.total || nightlyRate * nights),
+      remainingAmount: Math.round(nightlyRate * remainingDays)
+    });
+  }
+
   return [...new Map(candidates.map(item => [item.alertKey, item])).values()]
     .sort((a, b) => a.remainingDays - b.remainingDays || a.teamId.localeCompare(b.teamId) || a.employee.localeCompare(b.employee));
 }
@@ -120,14 +150,14 @@ function emailSettings() {
 function emailContent(candidates, warningDays) {
   const earliest = Math.min(...candidates.map(item => item.remainingDays));
   const subject = earliest === 1 ? 'FlowRoute · diária termina hoje' : `FlowRoute · diárias terminando em até ${earliest} dias`;
-  const rows = candidates.map(item => `• ${item.employee} — ${item.teamId}${item.teamMission ? ` (${item.teamMission})` : ''}; destino ${item.destination || 'não informado'}; ${item.remainingDays} dia(s) restante(s); último dia ${item.allowanceEnd}.`).join('\n');
+  const formatAoa = value => `${Number(value || 0).toLocaleString('pt-AO', { maximumFractionDigits: 0 })} Kz`; const rows = candidates.map(item => item.type === 'hotel' ? `• HOTEL: ${item.employee} — ${item.hotel || 'Hotel não informado'} (${item.teamId}${item.teamMission ? ` · ${item.teamMission}` : ''}); destino ${item.destination || 'não informado'}; ${item.remainingDays} diária(s) restante(s); saldo estimado ${formatAoa(item.remainingAmount)} de ${formatAoa(item.plannedTotal)} previstos; valor por diária ${formatAoa(item.nightlyRate)}; último dia ${item.allowanceEnd}.` : `• ${item.employee} — ${item.teamId}${item.teamMission ? ` (${item.teamMission})` : ''}; destino ${item.destination || 'não informado'}; ${item.remainingDays} dia(s) restante(s); último dia ${item.allowanceEnd}.`).join('\n');
   const text = [
     'As diárias dos integrantes abaixo estão próximas do fim.',
     `Aviso configurado para até ${warningDays} dias restantes.`,
     '', rows, '',
     'Confira o planeamento e, se necessário, atualize a duração da missão no FlowRoute.'
   ].join('\n');
-  const htmlRows = candidates.map(item => `<li><strong>${escapeHtml(item.employee)}</strong> — ${escapeHtml(item.teamId)}${item.teamMission ? ` (${escapeHtml(item.teamMission)})` : ''}; destino ${escapeHtml(item.destination || 'não informado')}; ${item.remainingDays} dia(s) restante(s); último dia ${escapeHtml(item.allowanceEnd)}.</li>`).join('');
+  const htmlRows = candidates.map(item => item.type === 'hotel' ? `<li><strong>Hotel · ${escapeHtml(item.employee)}</strong> — ${escapeHtml(item.hotel || 'Hotel não informado')} · ${escapeHtml(item.teamId)}; destino ${escapeHtml(item.destination || 'não informado')}; restam ${item.remainingDays} diária(s); saldo estimado ${formatAoa(item.remainingAmount)} de ${formatAoa(item.plannedTotal)} previstos (${formatAoa(item.nightlyRate)}/dia); último dia ${escapeHtml(item.allowanceEnd)}.</li>` : `<li><strong>${escapeHtml(item.employee)}</strong> — ${escapeHtml(item.teamId)}${item.teamMission ? ` (${escapeHtml(item.teamMission)})` : ''}; destino ${escapeHtml(item.destination || 'não informado')}; ${item.remainingDays} dia(s) restante(s); último dia ${escapeHtml(item.allowanceEnd)}.</li>`).join('');
   const html = `<div style="font-family:Arial,sans-serif;color:#172033;line-height:1.6"><h2 style="color:#d96950">Diárias próximas do fim</h2><p>O aviso está configurado para até ${warningDays} dias restantes.</p><ul>${htmlRows}</ul><p>Confira o planeamento e, se necessário, atualize a duração da missão no FlowRoute.</p><p style="font-size:12px;color:#778198">Notificação automática do FlowRoute Finance.</p></div>`;
   return { subject, text, html };
 }

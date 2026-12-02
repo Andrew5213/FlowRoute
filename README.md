@@ -31,7 +31,7 @@ Defina `OPENAI_API_KEY` como variável secreta no serviço do Railway ou no arqu
 
 ## Avisos de diárias por e-mail
 
-O servidor verifica diariamente, às 08:00 no horário de Angola, as missões em andamento. Quando as diárias atribuídas a um titular estiverem a dois dias do fim (ou menos), envia um resumo para `pauloazevedo@engenhariarf.com`. O aviso é enviado uma única vez por pessoa e período de missão. O prazo pode ser ajustado com `PER_DIEM_ALERT_DAYS`; o destinatário pode ser alterado com `PER_DIEM_ALERT_TO`.
+O servidor verifica diariamente, às 08:00 no horário de Angola, as missões e hospedagens em andamento. Para hospedagens da aba Diárias de Hotel, usa a entrada, a saída e o valor por noite para avisar quando restarem até dois dias; o e-mail mostra o total previsto e o saldo estimado pelas noites restantes. Para as missões, verifica as diárias atribuídas aos titulares. Cada hospedagem ou período de missão gera um aviso único. O limite pode ser ajustado com `PER_DIEM_ALERT_DAYS`; o destinatário pode ser alterado com `PER_DIEM_ALERT_TO`.
 
 Configure no serviço FlowRoute as variáveis SMTP usadas pelo Xarifinho: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e, opcionalmente, `EMAIL_FROM`. Use em `SMTP_USER` a conta `andrewu2broadcast` e guarde a senha de aplicativo somente como variável secreta. Credenciais configuradas no Xarifinho não são compartilhadas automaticamente com o FlowRoute.
 
