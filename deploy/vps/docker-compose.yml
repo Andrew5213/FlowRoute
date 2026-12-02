@@ -31,6 +31,13 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
       FLOWROUTE_ERP_INTEGRATION_SECRET: ${FLOWROUTE_ERP_INTEGRATION_SECRET:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      EMAIL_FROM: ${EMAIL_FROM:-}
+      PER_DIEM_ALERT_TO: ${PER_DIEM_ALERT_TO:-pauloazevedo@engenhariarf.com}
+      PER_DIEM_ALERT_DAYS: ${PER_DIEM_ALERT_DAYS:-2}
     depends_on:
       flowroute-db:
         condition: service_healthy

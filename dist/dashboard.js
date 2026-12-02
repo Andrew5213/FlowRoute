@@ -10,7 +10,7 @@ function dashboardCategoryRealized(label) {
   const key = dashboardNormalize(label);
   const expenses = state.expenses || [];
   if (/diar|hosped|aliment/.test(key)) {
-    return dashboardSum((state.paymentRegister || []).filter(row => /diar|hosped|aliment/.test(dashboardNormalize(row.nature))), 'amount');
+    return dashboardSum((state.paymentRegister || []).filter(row => /diar|hosped|aliment/.test(dashboardNormalize(row.nature))), 'amount') + dashboardSum((state.hotelDaily || []).filter(row => ['concluida', 'paga'].includes(dashboardNormalize(row.status))), 'total');
   }
   if (/passag|aere/.test(key)) {
     return dashboardSum((state.paymentRegister || []).filter(row => /passag|aere/.test(dashboardNormalize(row.nature))), 'amount');
@@ -158,6 +158,7 @@ function dashboardAttentionItems() {
 function dashboardActivityRows() {
   const activity = [];
   (state.expenses || []).forEach(row => activity.push({ date: row.date, module: 'accounting', icon: '✓', title: `Despesa · ${row.type || 'Lançamento'}`, detail: `${row.team || 'Sem equipe'} · ${row.supplier || row.description || 'Sem fornecedor'}`, value: row.amount, status: row.status }));
+  (state.hotelDaily || []).forEach(row => activity.push({ date: row.checkIn, module: 'hotelDaily', icon: '▤', title: `Hotel · ${row.employee || 'Hospedagem'}`, detail: `${row.hotel || 'Hotel'} · ${row.destination || row.team || 'Sem localidade'}`, value: row.total, status: row.status }));
   (state.paymentRegister || []).forEach(row => activity.push({ date: row.date, module: 'paymentRegister', icon: '⇄', title: `Pagamento · ${row.beneficiary || row.nature || 'Transferência'}`, detail: `${row.nature || 'Pagamento'} · ${row.reference || 'Sem referência'}`, value: row.amount, status: 'Registado' }));
   (state.purchases || []).forEach(row => activity.push({ date: row.date, module: 'purchases', icon: '＋', title: `Compra · ${row.item || 'Solicitação'}`, detail: `${row.requester || 'Solicitante'} · ${row.team || 'Sem equipe'}`, value: row.estimated, status: row.status }));
   (state.changes || []).forEach(row => activity.push({ date: row.date, module: 'changes', icon: '↻', title: `Alteração · ${row.type || 'Rota'}`, detail: `${row.team || 'Sem equipe'} · ${row.newDestination || ''}`, value: row.impact, status: row.status }));
@@ -189,6 +190,7 @@ function renderEnhancedSummary() {
     ['Distribuído às equipes', money(teamBudget), `${teams.length} equipes · ${money(Math.max(0, Number(state.budget.total || 0) - teamBudget))} sem distribuição`, '♧', 'green'],
     ['Transferências registadas', money(t.paid), `${(state.paymentRegister || []).length} pagamentos · ${money(dueTotal)} devidos`, '⇄', 'blue'],
     ['Despesas comprovadas', money(t.expenses), `${(state.expenses || []).length} lançamentos · prestação de contas`, '✓', 'coral'],
+    ['Diárias de hotel', money(t.hotelExpenses), `${(state.hotelDaily || []).filter(row => ['concluida', 'paga'].includes(dashboardNormalize(row.status))).length} hospedagens concluídas ou pagas`, '▤', 'blue'],
     ['Saldo do orçamento', money(t.balance), `${utilization}% consumido/comprometido no ciclo`, '↘', 'gold'],
     ['A pagar a beneficiários', money(dueBalance), `${payments.filter(row => Number(row.balance || 0) > 0).length} beneficiários · ${money(paidByBeneficiary)} já pago`, '＄', 'gold'],
     ['Etapas das rotas', String(routes.length), `${activeRoutes} em vigor · ${Math.max(0, routes.length - activeRoutes)} por iniciar`, '↝', 'green'],

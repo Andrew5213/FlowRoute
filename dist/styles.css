@@ -92,7 +92,7 @@ button,input,select { font:inherit; } button { cursor:pointer; }
 .generic-form { padding:0 20px 20px; }
 .generic-form label { display:flex; flex-direction:column; gap:6px; color:#68778b; font-size:10px; font-weight:600; margin-bottom:12px; }
 .generic-form input { width:100%; border:1px solid #dfe6ee; border-radius:6px; background:#fff; color:#2d3e54; padding:9px 10px; font-size:11px; outline:none; }
-.generic-form input:focus { border-color:#82a9e3; box-shadow:0 0 0 3px rgba(60,118,217,.1); }
+.generic-form input:focus { border-color:#82a9e3; box-shadow:0 0 0 3px rgba(60,118,217,.1); }.generic-form input[readonly] { background:#f6f8fb; color:#526278; cursor:default; }
 .generic-form .form-actions { margin-top:4px; align-items:flex-start; flex-direction:column; }
 .generic-form .form-actions .button { width:100%; }
 .help-grid { display:grid; grid-template-columns:1.25fr .75fr; gap:18px; }

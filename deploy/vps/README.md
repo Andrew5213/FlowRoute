@@ -4,7 +4,7 @@ Este Compose usa serviços, rede e volume próprios (`flowroute-finance-vps-*`).
 
 ## Preparação no servidor
 
-Use o caminho `/opt/flowroute-finance`. Na pasta `deploy/vps`, mantenha `.env` com permissão `600`; defina `POSTGRES_PASSWORD` com um valor aleatório longo (hexadecimal, para evitar caracteres especiais na URL do banco). Para ativar a leitura de orçamentos, defina também `OPENAI_API_KEY`; a chave fica apenas no servidor. `OPENAI_MODEL` é opcional. Para a integração somente leitura com o ERPNext, configure `FLOWROUTE_ERP_INTEGRATION_SECRET` com um segredo aleatório de pelo menos 32 caracteres e use o mesmo valor no serviço ERPNext Railway. Mantenha `.env` e `migrate/flowroute.snapshot.json` fora do Git.
+Use o caminho `/opt/flowroute-finance`. Na pasta `deploy/vps`, mantenha `.env` com permissão `600`; defina `POSTGRES_PASSWORD` com um valor aleatório longo (hexadecimal, para evitar caracteres especiais na URL do banco). Para ativar a leitura de orçamentos, defina também `OPENAI_API_KEY`; a chave fica apenas no servidor. `OPENAI_MODEL` é opcional. Para os avisos de diárias, configure `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e opcionalmente `EMAIL_FROM`, usando as credenciais SMTP do remetente `andrewu2broadcast`. O destinatário padrão é Paulo; `PER_DIEM_ALERT_DAYS` controla quantos dias antes do fim avisar. Para a integração somente leitura com o ERPNext, configure `FLOWROUTE_ERP_INTEGRATION_SECRET` com um segredo aleatório de pelo menos 32 caracteres e use o mesmo valor no serviço ERPNext Railway. Mantenha `.env` e `migrate/flowroute.snapshot.json` fora do Git.
 
 Na raiz do pacote:
 

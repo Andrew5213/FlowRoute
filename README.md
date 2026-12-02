@@ -29,6 +29,12 @@ O endereço publicado no Railway já funciona como Web App responsivo. Em navega
 
 Defina `OPENAI_API_KEY` como variável secreta no serviço do Railway ou no arquivo `.env` do Compose da VPS. Opcionalmente, use `OPENAI_MODEL` para escolher o modelo; o padrão é `gpt-4o-mini`. A chave fica somente no servidor. A leitura envia o documento selecionado à API da OpenAI e a pessoa deve conferir todos os campos antes de gravar. O uso da API pode gerar custos conforme a conta e o volume de documentos.
 
+## Avisos de diárias por e-mail
+
+O servidor verifica diariamente, às 08:00 no horário de Angola, as missões em andamento. Quando as diárias atribuídas a um titular estiverem a dois dias do fim (ou menos), envia um resumo para `pauloazevedo@engenhariarf.com`. O aviso é enviado uma única vez por pessoa e período de missão. O prazo pode ser ajustado com `PER_DIEM_ALERT_DAYS`; o destinatário pode ser alterado com `PER_DIEM_ALERT_TO`.
+
+Configure no serviço FlowRoute as variáveis SMTP usadas pelo Xarifinho: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e, opcionalmente, `EMAIL_FROM`. Use em `SMTP_USER` a conta `andrewu2broadcast` e guarde a senha de aplicativo somente como variável secreta. Credenciais configuradas no Xarifinho não são compartilhadas automaticamente com o FlowRoute.
+
 ## Integração somente leitura com ERPNext
 
 O ERPNext pode consultar `GET /api/integrations/erpnext/snapshot` usando o cabeçalho `X-FlowRoute-ERP-Token`. Configure `FLOWROUTE_ERP_INTEGRATION_SECRET` com um segredo aleatório de pelo menos 32 caracteres no serviço FlowRoute e use exatamente o mesmo valor como variável secreta no serviço ERPNext. A rota não usa contas de usuário e não aceita operações de escrita.
