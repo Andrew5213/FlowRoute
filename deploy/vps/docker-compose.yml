@@ -61,8 +61,7 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-flowroute}:${POSTGRES_PASSWORD}@flowroute-db:5432/${POSTGRES_DB:-flowroute}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+      DATABASE_SSL: "false"
     depends_on:
       flowroute-db:
         condition: service_healthy

@@ -12,6 +12,16 @@ Na raiz do pacote:
 docker compose -f deploy/vps/docker-compose.yml up -d flowroute-db
 ```
 
+## Primeiro administrador em uma instalação nova
+
+Depois que a imagem estiver construída e o PostgreSQL estiver saudável, crie o primeiro administrador pelo comando interativo abaixo. Ele solicita login, e-mail, nome e senha; a senha não aparece na tela e é gravada somente como hash. O comando só funciona se ainda não houver usuários, e não há contas ou senhas padrão. Não execute este passo depois de importar o snapshot do sistema existente.
+
+```sh
+docker compose -f deploy/vps/docker-compose.yml run --build --rm --no-deps flowroute-app node server.mjs --provision-admin
+```
+
+Conclua o comando no terminal interativo da VPS. Em seguida, inicie a aplicação como descrito abaixo.
+
 ## Importação dos dados do Railway
 
 Coloque o snapshot autorizado em `deploy/vps/migrate/flowroute.snapshot.json` e execute:

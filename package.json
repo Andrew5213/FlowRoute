@@ -5,13 +5,14 @@
   "description": "Portal financeiro PEMx-RNA para viagens a serviço em Angola.",
   "type": "module",
   "scripts": {
-    "start": "node server.mjs"
+    "start": "node server.mjs",
+    "test": "node --test"
   },
   "dependencies": {
-    "nodemailer": "^10.6.2",
+    "nodemailer": "^10.6.4",
     "pg": "^8.13.1"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=24"
   }
 }

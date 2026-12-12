@@ -12,7 +12,15 @@ if (snapshot.format !== 'flowroute-vps-migration-v1' || !Array.isArray(snapshot.
   throw new Error('Snapshot inválido ou incompatível.');
 }
 
-const client = new Client({ connectionString: process.env.DATABASE_URL });
+const databaseUrl = new URL(process.env.DATABASE_URL);
+const databaseHost = databaseUrl.hostname.replace(/^\[|\]$/g, '');
+const sslSetting = String(process.env.DATABASE_SSL || '').trim().toLowerCase();
+const localDatabaseHosts = new Set(['localhost', '127.0.0.1', '::1', 'flowroute-db']);
+if (sslSetting === 'false' && process.env.NODE_ENV === 'production' && !localDatabaseHosts.has(databaseHost)) {
+  throw new Error('DATABASE_SSL=false só é permitido para banco local/Compose, não para banco remoto em produção.');
+}
+const ssl = sslSetting === 'false' ? false : { rejectUnauthorized: true };
+const client = new Client({ connectionString: process.env.DATABASE_URL, ssl });
 await client.connect();
 try {
   await client.query('BEGIN');

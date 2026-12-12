@@ -1,4 +1,4 @@
-const CACHE_NAME = 'flowroute-finance-v18';
+const CACHE_NAME = 'flowroute-finance-v20';
 const APP_SHELL = ['/', '/index.html', '/styles.css', '/routes-map.css', '/app.js', '/routes-map.js', '/cashflow.js', '/dashboard.js', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', event => {

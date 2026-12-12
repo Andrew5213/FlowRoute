@@ -9,12 +9,20 @@ if (!process.env.DATABASE_URL || !outputPath) {
 }
 
 const connection = new URL(process.env.DATABASE_URL);
+const originalDatabaseHost = connection.hostname.replace(/^\[|\]$/g, '');
 const clientOptions = { connectionString: process.env.DATABASE_URL };
+const sslSetting = String(process.env.DATABASE_SSL || '').trim().toLowerCase();
+const localDatabaseHosts = new Set(['localhost', '127.0.0.1', '::1', 'flowroute-db']);
+if (sslSetting === 'false' && process.env.NODE_ENV === 'production' && !localDatabaseHosts.has(originalDatabaseHost) && !tunnelPort) {
+  throw new Error('DATABASE_SSL=false só é permitido para banco local/Compose, não para banco remoto em produção.');
+}
+if (sslSetting === 'false') clientOptions.ssl = false;
+else clientOptions.ssl = { rejectUnauthorized: true };
 if (tunnelPort) {
   connection.hostname = '127.0.0.1';
   connection.port = String(tunnelPort);
   clientOptions.connectionString = connection.toString();
-  clientOptions.ssl = { rejectUnauthorized: false };
+  clientOptions.ssl = { rejectUnauthorized: true, servername: originalDatabaseHost };
 }
 const client = new Client(clientOptions);
 await client.connect();

@@ -1,0 +1,13 @@
+.git
+/node_modules
+/.env
+/.env.*
+**/.env
+**/.env.*
+/deploy/vps/migrate/*.snapshot.json
+/deploy/vps/pdfs
+/tmp
+/outputs
+/_audio_tools
+/test
+*.log
